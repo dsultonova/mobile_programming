@@ -1,7 +1,18 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'data/product_api.dart';
+import 'cubit/products_cubit.dart';
+import 'screens/products_screen.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(
+    RepositoryProvider(
+      create: (_) => ProductApi(),
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
@@ -9,8 +20,14 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Product Catalogue',
+      home: BlocProvider(
+        create: (context) =>
+            ProductsCubit(context.read<ProductApi>())..load(),
+        child: const ProductsScreen(),
+      ),
     );
   }
 }

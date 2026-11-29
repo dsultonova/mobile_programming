@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'search_screen.dart';
 import '../cubit/products_cubit.dart';
 import '../cubit/products_state.dart';
+import 'details_screen.dart';
 import 'widgets/product_tile.dart';
 
 class ProductsScreen extends StatelessWidget {
@@ -11,9 +13,23 @@ class ProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-      ),
+        appBar: AppBar(
+      title: const Text('Products'),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.search),
+          tooltip: 'Search products',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const SearchScreen(),
+              ),
+            );
+          },
+        ),
+      ],
+    ),
       body: BlocBuilder<ProductsCubit, ProductsState>(
         builder: (context, state) {
           return switch (state) {
@@ -59,7 +75,19 @@ class ProductsScreen extends StatelessWidget {
                       );
                     }
 
-                    return ProductTile(products[index]);
+                    return ProductTile(
+                      products[index],
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailsScreen(
+                              productId: products[index].id,
+                            ),
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
               ),

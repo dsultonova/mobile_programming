@@ -29,6 +29,8 @@ class Product {
     required this.thumbnail,
     required this.dimensions,
     required this.reviews,
+    required this.description,
+    required this.images,
     this.brand,
   });
 
@@ -41,6 +43,8 @@ class Product {
   final String thumbnail;
   final Dimensions dimensions;
   final List<Review> reviews;
+  final String description;
+  final List<String> images;
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
         id: json['id'] as int,
@@ -56,5 +60,7 @@ class Product {
         reviews: (json['reviews'] as List)
             .map((e) => Review.fromJson(e as Map<String, dynamic>))
             .toList(),
+        description: json['description'] as String,
+        images: (json['images'] as List).cast<String>(),
       );
 }

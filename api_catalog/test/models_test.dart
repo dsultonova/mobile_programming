@@ -22,6 +22,8 @@ void main() {
 
     test('handles a missing optional brand', () {
       final json = {
+        'description': 'A test product',
+        'images': ['https://example.com/image.jpg'],
         'id': 1,
         'title': 'Test Product',
         'price': 10,
