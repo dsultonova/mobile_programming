@@ -7,36 +7,39 @@ import 'search_event.dart';
 import 'search_state.dart';
 
 class ProductsBloc extends Bloc<SearchEvent, SearchState> {
-  ProductsBloc(this._api) : super(SearchInitial()) {
-    on<SearchQueryChanged>(
-      _onSearchQueryChanged,
+  ProductsBloc(this._api) : super(const SearchIdle()) {
+    on<SearchSubmitted>(
+      _onSearchSubmitted,
       transformer: restartable(),
+    );
+
+    on<SearchCleared>(
+      (event, emit) => emit(const SearchIdle()),
     );
   }
 
   final ProductApi _api;
 
-  Future<void> _onSearchQueryChanged(
-    SearchQueryChanged event,
+  Future<void> _onSearchSubmitted(
+    SearchSubmitted event,
     Emitter<SearchState> emit,
   ) async {
     final query = event.query.trim();
 
     if (query.isEmpty) {
-      emit(SearchInitial());
+      emit(const SearchIdle());
       return;
     }
 
-    emit(SearchLoading());
+    emit(const SearchLoading());
 
     try {
       final page = await _api.search(query);
-      final products = page.products;
 
-      if (products.isEmpty) {
-        emit(SearchEmpty());
+      if (page.products.isEmpty) {
+        emit(SearchEmpty(query));
       } else {
-        emit(SearchLoaded(products));
+        emit(SearchResults(page.products));
       }
     } on ApiException catch (e) {
       emit(SearchError(e.message));
