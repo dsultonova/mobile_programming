@@ -1,8 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/people_cubit.dart';
 import '../models/person.dart';
+import 'person_details_screen.dart';
+import 'settings_screen.dart';
 import 'widgets/person_tile.dart';
 
 class PeopleScreen extends StatelessWidget {
@@ -22,15 +25,20 @@ class PeopleScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Favourites coming in Part 4')),
+                const SnackBar(
+                  content: Text('Favourites coming in Part 5'),
+                ),
               );
             },
             child: const Text('Favourites'),
           ),
           TextButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Settings coming in Part 4')),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SettingsScreen(),
+                ),
               );
             },
             child: const Text('Settings'),
@@ -65,7 +73,8 @@ class PeopleScreen extends StatelessWidget {
 
           if (state is PeopleLoaded) {
             return RefreshIndicator(
-              onRefresh: () => context.read<PeopleCubit>().refresh(),
+              onRefresh: () =>
+                  context.read<PeopleCubit>().refresh(),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
@@ -82,7 +91,9 @@ class PeopleScreen extends StatelessWidget {
                           ? const CircularProgressIndicator()
                           : TextButton(
                               onPressed: () {
-                                context.read<PeopleCubit>().loadMore();
+                                context
+                                    .read<PeopleCubit>()
+                                    .loadMore();
                               },
                               child: Text(
                                 'Load more (${state.people.length} shown)',

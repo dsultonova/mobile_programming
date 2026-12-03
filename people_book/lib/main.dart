@@ -1,14 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cubit/people_cubit.dart';
+import 'cubit/settings_cubit.dart';
 import 'data/people_api.dart';
+import 'data/settings_store.dart';
 import 'models/person.dart';
+import 'models/settings.dart';
 import 'screens/people_screen.dart';
 import 'screens/person_details_screen.dart';
 
-void main() {
-  runApp(const MainApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final prefs = await SharedPreferences.getInstance();
+  final settingsStore = SettingsStore(prefs);
+
+  runApp(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<PeopleApi>(
+          create: (_) => PeopleApi(),
+        ),
+        RepositoryProvider<SettingsStore>(
+          create: (_) => settingsStore,
+        ),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<SettingsCubit>(
+            create: (context) =>
+                SettingsCubit(context.read<SettingsStore>()),
+          ),
+          BlocProvider<PeopleCubit>(
+            create: (context) =>
+                PeopleCubit(context.read<PeopleApi>())..load(),
+          ),
+        ],
+        child: const MainApp(),
+      ),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
@@ -16,23 +49,30 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider(
-      create: (_) => PeopleApi(),
-      child: BlocProvider(
-        create: (context) =>
-            PeopleCubit(context.read<PeopleApi>())..load(),
-        child: MaterialApp(
+    return BlocBuilder<SettingsCubit, Settings>(
+      builder: (context, settings) {
+        return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'People Book',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.blue,
+              brightness: Brightness.light,
             ),
             useMaterial3: true,
           ),
+          darkTheme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.blue,
+              brightness: Brightness.dark,
+            ),
+            useMaterial3: true,
+          ),
+          themeMode:
+              settings.darkMode ? ThemeMode.dark : ThemeMode.light,
           home: const HomeScreen(),
-        ),
-      ),
+        );
+      },
     );
   }
 }
