@@ -1,0 +1,26 @@
+import 'person.dart';
+
+class PeoplePage {
+  final List<Person> people;
+  final String seed;
+  final int page;
+
+  const PeoplePage({
+    required this.people,
+    required this.seed,
+    required this.page,
+  });
+
+  factory PeoplePage.fromJson(Map<String, dynamic> json) {
+    final results = json['results'] as List<dynamic>;
+    final info = json['info'] as Map<String, dynamic>;
+
+    return PeoplePage(
+      people: results
+          .map((person) => Person.fromJson(person as Map<String, dynamic>))
+          .toList(),
+      seed: info['seed'] as String,
+      page: info['page'] as int,
+    );
+  }
+}
