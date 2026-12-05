@@ -18,6 +18,12 @@ void main() {
       expect(page.people.first, isA<Person>());
       expect(page.seed, isA<String>());
       expect(page.page, isA<int>());
+
+      for (final person in page.people) {
+        expect(person.postcode, isA<String>());
+        expect(person.latitude, isA<double>());
+        expect(person.longitude, isA<double>());
+      }
     });
 
     test('handles integer postcode and null id value', () {

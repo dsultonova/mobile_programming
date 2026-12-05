@@ -7,13 +7,21 @@ class PersonTile extends StatelessWidget {
     super.key,
     required this.person,
     required this.onTap,
+    this.isFavourite = false,
+    this.onFavouriteToggle,
+    this.note,
   });
 
   final Person person;
   final VoidCallback onTap;
+  final bool isFavourite;
+  final VoidCallback? onFavouriteToggle;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
+    final place = '${person.city}, ${person.country} · ${person.nat}';
+
     return ListTile(
       onTap: onTap,
       leading: CircleAvatar(
@@ -32,8 +40,23 @@ class PersonTile extends StatelessWidget {
       ),
       title: Text(person.fullName),
       subtitle: Text(
-        '${person.city}, ${person.country} · ${person.nat}',
+        note == null ? place : '$place\n$note',
+        maxLines: note == null ? 1 : 2,
+        overflow: TextOverflow.ellipsis,
       ),
+      isThreeLine: note != null,
+      trailing: onFavouriteToggle == null
+          ? null
+          : IconButton(
+              tooltip: isFavourite
+                  ? 'Remove from favourites'
+                  : 'Add to favourites',
+              icon: Icon(
+                isFavourite ? Icons.star : Icons.star_border,
+                color: isFavourite ? Colors.amber : null,
+              ),
+              onPressed: onFavouriteToggle,
+            ),
     );
   }
 }

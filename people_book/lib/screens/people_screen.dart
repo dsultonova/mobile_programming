@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../cubit/favourites_cubit.dart';
 import '../cubit/people_cubit.dart';
 import '../models/person.dart';
-import 'person_details_screen.dart';
+import 'favourites_screen.dart';
 import 'settings_screen.dart';
 import 'widgets/person_tile.dart';
 
@@ -24,9 +24,10 @@ class PeopleScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Favourites coming in Part 5'),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => FavouritesScreen(onPersonTap: onPersonTap),
                 ),
               );
             },
@@ -47,66 +48,81 @@ class PeopleScreen extends StatelessWidget {
       ),
       body: BlocBuilder<PeopleCubit, PeopleState>(
         builder: (context, state) {
-          if (state is PeopleLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          if (state is PeopleError) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.message),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      context.read<PeopleCubit>().load();
-                    },
-                    child: const Text('Retry'),
+          return switch (state) {
+            PeopleLoading() => const Center(
+                child: CircularProgressIndicator(),
+              ),
+            PeopleError(:final message) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(message, textAlign: TextAlign.center),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        // No seed given: the stored seed is used again.
+                        onPressed: () => context.read<PeopleCubit>().load(),
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ),
+            PeopleLoaded() => _PeopleList(
+                state: state,
+                onPersonTap: onPersonTap,
+              ),
+          };
+        },
+      ),
+    );
+  }
+}
+
+class _PeopleList extends StatelessWidget {
+  const _PeopleList({required this.state, required this.onPersonTap});
+
+  final PeopleLoaded state;
+  final void Function(Person person) onPersonTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final favourites = context.watch<FavouritesCubit>().state;
+    final favouriteIds =
+        favourites is FavouritesLoaded ? favourites.uuids : const <String>{};
+
+    return RefreshIndicator(
+      onRefresh: () => context.read<PeopleCubit>().refresh(),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: state.people.length + 1,
+        itemBuilder: (context, index) {
+          if (index == state.people.length) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Center(
+                child: state.loadingMore
+                    ? const CircularProgressIndicator()
+                    : OutlinedButton(
+                        onPressed: () =>
+                            context.read<PeopleCubit>().loadMore(),
+                        child: Text(
+                          'Load more (${state.people.length} shown)',
+                        ),
+                      ),
               ),
             );
           }
 
-          if (state is PeopleLoaded) {
-            return RefreshIndicator(
-              onRefresh: () =>
-                  context.read<PeopleCubit>().refresh(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  ...state.people.map(
-                    (person) => PersonTile(
-                      person: person,
-                      onTap: () => onPersonTap(person),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Center(
-                      child: state.loadingMore
-                          ? const CircularProgressIndicator()
-                          : TextButton(
-                              onPressed: () {
-                                context
-                                    .read<PeopleCubit>()
-                                    .loadMore();
-                              },
-                              child: Text(
-                                'Load more (${state.people.length} shown)',
-                              ),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return const SizedBox.shrink();
+          final person = state.people[index];
+          return PersonTile(
+            person: person,
+            onTap: () => onPersonTap(person),
+            isFavourite: favouriteIds.contains(person.uuid),
+            onFavouriteToggle: () =>
+                context.read<FavouritesCubit>().toggle(person),
+          );
         },
       ),
     );

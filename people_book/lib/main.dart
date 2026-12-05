@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'cubit/favourites_cubit.dart';
 import 'cubit/people_cubit.dart';
 import 'cubit/settings_cubit.dart';
+import 'data/favourites_db.dart';
 import 'data/people_api.dart';
 import 'data/settings_store.dart';
 import 'models/person.dart';
@@ -15,8 +17,10 @@ import 'screens/person_details_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Open every local store once, before the first frame.
   final prefs = await SharedPreferences.getInstance();
   final settingsStore = SettingsStore(prefs);
+  final favouritesDb = await FavouritesDb.open();
 
   runApp(
     MultiRepositoryProvider(
@@ -25,6 +29,7 @@ Future<void> main() async {
           create: (_) => PeopleApi(),
         ),
         RepositoryProvider<SettingsStore>.value(value: settingsStore),
+        RepositoryProvider<FavouritesDb>.value(value: favouritesDb),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -36,6 +41,10 @@ Future<void> main() async {
               context.read<PeopleApi>(),
               context.read<SettingsStore>(),
             )..load(),
+          ),
+          BlocProvider<FavouritesCubit>(
+            create: (context) =>
+                FavouritesCubit(context.read<FavouritesDb>())..load(),
           ),
         ],
         child: const MainApp(),
