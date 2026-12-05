@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,19 +24,18 @@ Future<void> main() async {
         RepositoryProvider<PeopleApi>(
           create: (_) => PeopleApi(),
         ),
-        RepositoryProvider<SettingsStore>(
-          create: (_) => settingsStore,
-        ),
+        RepositoryProvider<SettingsStore>.value(value: settingsStore),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider<SettingsCubit>(
-            create: (context) =>
-                SettingsCubit(context.read<SettingsStore>()),
+            create: (context) => SettingsCubit(context.read<SettingsStore>()),
           ),
           BlocProvider<PeopleCubit>(
-            create: (context) =>
-                PeopleCubit(context.read<PeopleApi>())..load(),
+            create: (context) => PeopleCubit(
+              context.read<PeopleApi>(),
+              context.read<SettingsStore>(),
+            )..load(),
           ),
         ],
         child: const MainApp(),
@@ -68,8 +68,7 @@ class MainApp extends StatelessWidget {
             ),
             useMaterial3: true,
           ),
-          themeMode:
-              settings.darkMode ? ThemeMode.dark : ThemeMode.light,
+          themeMode: settings.darkMode ? ThemeMode.dark : ThemeMode.light,
           home: const HomeScreen(),
         );
       },
@@ -91,8 +90,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PeopleScreen(
-      onPersonTap: (person) => _openDetails(context, person),
+    // When a setting that shapes the list changes, load it again.
+    // A dark-mode switch alone does not refetch people.
+    return BlocListener<SettingsCubit, Settings>(
+      listenWhen: (previous, current) =>
+          previous.darkMode == current.darkMode ||
+          previous.pageSize != current.pageSize ||
+          !listEquals(previous.nationalities, current.nationalities),
+      listener: (context, _) => context.read<PeopleCubit>().load(),
+      child: PeopleScreen(
+        onPersonTap: (person) => _openDetails(context, person),
+      ),
     );
   }
 }

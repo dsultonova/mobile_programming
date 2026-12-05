@@ -1,7 +1,8 @@
-     import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/settings_cubit.dart';
+import '../models/settings.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -34,9 +35,8 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Settings'),
       ),
-      body: BlocBuilder<SettingsCubit, dynamic>(
-        builder: (context, state) {
-          final settings = context.read<SettingsCubit>().state;
+      body: BlocBuilder<SettingsCubit, Settings>(
+        builder: (context, settings) {
 
           return ListView(
             padding: const EdgeInsets.all(16),
