@@ -1,0 +1,50 @@
+# Motion Lab — Lab Notes
+
+## Part 1 · Setup and the ten types
+
+**First question of the implicit/explicit decision tree (docs.flutter.dev/ui/animations → "Choosing an approach")**
+"Is my animation more like a drawing?" If yes, use a designer tool (Lottie / Rive) or a `CustomPainter`; if no, the tree goes on to ask whether the animation repeats forever, is discontinuous, or involves several widgets moving together. If any of those is true, use an explicit animation (`AnimationController`). Otherwise use an implicit `Animated…` widget.
+
+**Which three rows of T2 are really uses of a controller even if I never create one?**
+- **3 · Pre-canned**: `OpenContainer` / `PageTransitionSwitcher` create and drive their own controllers.
+- **8 · Shared element**: `Hero` flies on the route's transition controller.
+- **10 · Animated list**: `AnimatedList` creates one controller per inserted or removed item.
+
+(Implicit widgets also own a controller internally, but those rows are "implicit" by definition.)
+
+**With `timeDilation = 5.0`, which built-in animation that I did not write also became slow?**
+The page transition of `MaterialPageRoute` (push and pop), plus the ink ripple on the list tiles and buttons. `timeDilation` slows every ticker in the app, not only my own.
+
+## Part 2 · Implicit and tween animations
+
+**T4 – what `Curves.easeOutBack` adds:** the padding overshoots its target slightly and then settles back, which gives a small "springy" feel.
+
+**T5 – removing `ValueKey(count)`:** without the key, `AnimatedSwitcher` sees the same widget type (`Text`) both times. It treats the change as an update of the same child rather than a new child, so no fade/scale transition runs and the number just changes instantly.
+
+**Tapping the FAB twice quickly while the box grows:** it does not jump or restart. It turns around smoothly from wherever it currently is. So an implicit animation always starts from the value it is showing right now, not from the old end value.
+
+**`begin: 0` → `begin: 0.5` in the tween demo:** on the first build, the logo starts at 0.5 and animates to the end value. After that, `begin` is ignored: each new `end` animates from the current value. `begin` is used only once, the first time the widget is built (and again if the screen is reopened).
+
+**Which curve in T6 goes past its end and comes back?** `Curves.elasticOut`. It is still a tween between two values. The curve only maps time `t` to a progress that is temporarily above 1.0, so the tween extrapolates past `end` before settling on it.
+
+## Part 3 · Explicit, staggered and physics
+
+**Commenting out `_controller.dispose()` after pressing Repeat, then going back:**
+The console shows:
+`_ExplicitDemoState#xxxxx(ticker active) was disposed with an active Ticker. _ExplicitDemoState created a Ticker via its SingleTickerProviderStateMixin, but at the time dispose() was called on the mixin, that Ticker was still active.`
+It is thrown from `super.dispose()` (the mixin's dispose), and the cause is the still-running controller started by my `_controller.repeat()` line, which was never disposed.
+
+**`damping: 12` → `damping: 30`:** with 12 the card overshoots the centre and wobbles a few times before it stops. With 30 it slides back smoothly with no wobble, but more slowly. Critical damping = 2 × √(180 × 1) ≈ **26.8**, so any damping ≥ ~26.8 gives no overshoot at all.
+
+**Which parts of the staggered animation run at the same time?**
+Width (0.25–0.6) and border radius (0.5–0.8) overlap between 0.5 and 0.6. Radius and colour (0.75–1.0) also overlap between 0.75 and 0.8. For a strict sequence, use:
+`opacity 0.0–0.25`, `width 0.25–0.5`, `radius 0.5–0.75`, `colour 0.75–1.0`.
+
+**Why `AnimatedBuilder` and not `setState` inside `addListener`?**
+With `setState` the whole `build` method runs again on every frame: the `Scaffold`, `AppBar`, buttons and everything else. `AnimatedBuilder` listens to the animation itself and rebuilds only its `builder` subtree (here only the box / the percentage text), which is cheaper and keeps the logic out of `build`.
+
+**T10 implementation note:** the ball's controller is bounded (0 = top, 1 = floor). After `GravitySimulation(2.0, 0, 1, 0)` completes, a short `SpringSimulation` starts at the floor with an upward velocity. Values past 1 are clamped by the bounded controller, so the floor acts like a real floor. A `_bouncing` flag stops the status listener from starting the bounce again when the spring itself completes.
+
+## Assets
+
+`assets/lottie/` and `assets/rive/` are still empty; files and their source/licence are added in Part 5.
