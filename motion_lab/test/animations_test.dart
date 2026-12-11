@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motion_lab/demos/animated_list_demo.dart';
+import 'package:lottie/lottie.dart';
+import 'package:motion_lab/demos/custom_painter_demo.dart';
+import 'package:motion_lab/demos/designer_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/hero_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
@@ -166,6 +169,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Item 2'), findsNothing);
       expect(find.text('Animated list (3)'), findsOneWidget);
+    });
+  });
+
+  group('Part 5 · custom painter and Lottie', () {
+    testWidgets('WavePainter repaints every frame without rebuilding',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const CustomPainterDemo()));
+      WavePainter.paintCount = 0;
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(WavePainter.paintCount, greaterThanOrEqualTo(5));
+
+      // Pause: the controller stops, so no more paints.
+      await tester.tap(find.byTooltip('Play / pause'));
+      await tester.pumpAndSettle(); // let the button ripple finish
+      final paused = WavePainter.paintCount;
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(WavePainter.paintCount, paused);
+    });
+
+    testWidgets('Lottie asset loads and its controller gets the file length',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const DesignerDemo()));
+      // Asset loading is real async work, outside the fake clock.
+      await tester.runAsync(() => Future<void>.delayed(
+          const Duration(milliseconds: 200)));
+      await tester.pump();
+
+      final lottie = tester.widget<Lottie>(find.byType(Lottie));
+      final controller = lottie.controller! as AnimationController;
+      expect(controller.duration, const Duration(seconds: 2));
+      expect(controller.isAnimating, isTrue);
+
+      await tester.tap(find.text('Pause'));
+      await tester.pump();
+      expect(find.text('Play'), findsOneWidget);
     });
   });
 }

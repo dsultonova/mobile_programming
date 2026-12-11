@@ -58,6 +58,23 @@ With `setState` the whole `build` method runs again on every frame: the `Scaffol
 
 **AnimatedList:** I keep the data list and the `AnimatedListState` in step myself: `_items.add` + `insertItem(index)`, and `_items.removeAt` + `removeItem(index, builder)`. The remove builder gets the removed value from a local variable, because it is no longer in `_items` while it animates out. Its delete button is disabled so a leaving tile cannot be removed twice.
 
+## Part 5 · Custom painter and Lottie / Rive
+
+**CustomPainter (row 6):** `WavePainter` draws a sine wave and a dot riding it. The controller is passed as `super(repaint: progress)`, so every tick calls `paint` directly: no `setState`, no `build`. `shouldRepaint` only compares the settings (amplitude, colours), because the ticks are already covered by `repaint`.
+
+**Bug I hit:** my test counted paints after pausing and still saw one more. The FAB ripple was still animating, and without a layer of its own the wave was repainted with it. Wrapping the `CustomPaint` in a `RepaintBoundary` gives it its own layer: its per-frame repaint stays inside it, and other repaints on the page leave it alone.
+
+**Lottie (row 7):** `Lottie.asset` is given my own `AnimationController`. In `onLoaded` I copy `composition.duration` (op / fr = 120 / 60 = 2 s) into the controller and call `repeat()`. Because I own the controller, the Lottie animation can be paused and scrubbed with a slider like the explicit demo. Without a controller, Lottie creates its own and just loops.
+
+**Rive (row 7):** `RiveAnimation.network` plays a `.riv` file. The timeline (and any state machine) lives inside the file, so the app does not drive frames itself; it would talk to the state machine's inputs instead.
+
+**Lottie vs Rive:** Lottie is a JSON export (usually from After Effects) that plays a fixed timeline. Rive is a binary file with its own runtime and state machines, so it can react to input (hover, tap, values) without new code.
+
 ## Assets
 
-`assets/lottie/` and `assets/rive/` are still empty; files and their source/licence are added in Part 5.
+| File | Source | Licence |
+|---|---|---|
+| `assets/lottie/pulse.json` | Written by hand for this lab: a rotating teal square and an orange ring that grows and fades, 200×200, 60 fps, 120 frames (2 s). | Mine, no third-party content. |
+| Rive: `https://cdn.rive.app/animations/vehicles.riv` | Rive's own sample file, used in the Rive Flutter runtime docs (`RiveAnimation.network` example). | Rive sample, loaded at run time, not stored in the repo. Needs internet. |
+
+`assets/rive/` stays empty (`.gitkeep`): I could not author a `.riv` file without the Rive editor, so the Rive demo loads the sample from the network.

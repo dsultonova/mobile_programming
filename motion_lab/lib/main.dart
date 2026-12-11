@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 
 import 'demos/animated_list_demo.dart';
+import 'demos/custom_painter_demo.dart';
+import 'demos/designer_demo.dart';
 import 'demos/explicit_demo.dart';
 import 'demos/hero_demo.dart';
 import 'demos/implicit_demo.dart';
@@ -53,9 +55,9 @@ class HomeScreen extends StatelessWidget {
     Demo('5 · Explicit', 'AnimationController: forward, reverse, scrub',
         Icons.tune, (_) => const ExplicitDemo()),
     Demo('6 · Custom', 'CustomPainter repainted every frame', Icons.brush,
-        (_) => const DemoPlaceholder('6 · Custom')),
+        (_) => const CustomPainterDemo()),
     Demo('7 · Lottie / Rive', 'Animations drawn in a design tool',
-        Icons.animation, (_) => const DemoPlaceholder('7 · Lottie / Rive')),
+        Icons.animation, (_) => const DesignerDemo()),
     Demo('8 · Shared element', 'Hero flights between routes',
         Icons.flight_takeoff, (_) => const HeroDemo()),
     Demo('9 · Staggered', 'Several Intervals on one controller',
@@ -90,21 +92,6 @@ class HomeScreen extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Stand-in for demos that later parts of the lab will replace.
-class DemoPlaceholder extends StatelessWidget {
-  const DemoPlaceholder(this.title, {super.key});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('Coming in a later part of the lab.')),
     );
   }
 }
