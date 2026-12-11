@@ -45,6 +45,19 @@ With `setState` the whole `build` method runs again on every frame: the `Scaffol
 
 **T10 implementation note:** the ball's controller is bounded (0 = top, 1 = floor). After `GravitySimulation(2.0, 0, 1, 0)` completes, a short `SpringSimulation` starts at the floor with an upward velocity. Values past 1 are clamped by the bounded controller, so the floor acts like a real floor. A `_bouncing` flag stops the status listener from starting the bounce again when the spring itself completes.
 
+## Part 4 · Pre-canned, shared element and animated list
+
+**Pre-canned (`animations` package):** three Material motion patterns, none with a controller of my own.
+- *Container transform:* `OpenContainer` grows a grid card into its detail page and shrinks it back on pop.
+- *Shared axis:* `PageTransitionSwitcher` + `SharedAxisTransition` (horizontal) between the steps of a 3-step flow; `reverse` is set when going Back so the steps slide the other way.
+- *Fade through:* the bottom tabs switch pages through `FadeThroughTransition`.
+
+**Bug I hit:** I first put an `InkWell` inside `closedBuilder`. During the flight the closed card is drawn in the overlay without a `Material` ancestor, so it threw "No Material widget found". `OpenContainer` is tappable by default (`tappable: true`) and draws its own ink, so the `InkWell` was not needed.
+
+**Hero:** each list swatch and the big square on the detail page share the tag `swatch-$i`. The tags must be unique per route: two heroes with the same tag on one page make the flight throw an assertion. The flight is driven by the `MaterialPageRoute` transition controller, which is why `timeDilation` slows it too.
+
+**AnimatedList:** I keep the data list and the `AnimatedListState` in step myself: `_items.add` + `insertItem(index)`, and `_items.removeAt` + `removeItem(index, builder)`. The remove builder gets the removed value from a local variable, because it is no longer in `_items` while it animates out. Its delete button is disabled so a leaving tile cannot be removed twice.
+
 ## Assets
 
 `assets/lottie/` and `assets/rive/` are still empty; files and their source/licence are added in Part 5.
