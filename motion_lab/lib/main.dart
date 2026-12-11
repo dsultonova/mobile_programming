@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 
+import 'demos/animated_list_demo.dart';
 import 'demos/explicit_demo.dart';
+import 'demos/hero_demo.dart';
 import 'demos/implicit_demo.dart';
 import 'demos/physics_demo.dart';
+import 'demos/precanned_demo.dart';
 import 'demos/staggered_demo.dart';
 import 'demos/tween_demo.dart';
 
@@ -44,7 +47,7 @@ class HomeScreen extends StatelessWidget {
     Demo('2 · Physics', 'Spring and gravity simulations',
         Icons.sports_basketball, (_) => const PhysicsDemo()),
     Demo('3 · Pre-canned', 'Material motion from the animations package',
-        Icons.auto_awesome, (_) => const DemoPlaceholder('3 · Pre-canned')),
+        Icons.auto_awesome, (_) => const PrecannedDemo()),
     Demo('4 · Implicit', 'AnimatedContainer, AnimatedOpacity, ...',
         Icons.opacity, (_) => const ImplicitDemo()),
     Demo('5 · Explicit', 'AnimationController: forward, reverse, scrub',
@@ -54,11 +57,11 @@ class HomeScreen extends StatelessWidget {
     Demo('7 · Lottie / Rive', 'Animations drawn in a design tool',
         Icons.animation, (_) => const DemoPlaceholder('7 · Lottie / Rive')),
     Demo('8 · Shared element', 'Hero flights between routes',
-        Icons.flight_takeoff, (_) => const DemoPlaceholder('8 · Shared element')),
+        Icons.flight_takeoff, (_) => const HeroDemo()),
     Demo('9 · Staggered', 'Several Intervals on one controller',
         Icons.stacked_bar_chart, (_) => const StaggeredDemo()),
     Demo('10 · Animated list', 'Items animate in and out', Icons.list,
-        (_) => const DemoPlaceholder('10 · Animated list')),
+        (_) => const AnimatedListDemo()),
   ];
 
   @override

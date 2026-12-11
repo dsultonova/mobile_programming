@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/animated_list_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/physics_demo.dart';
+import 'package:motion_lab/demos/precanned_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
 import 'package:motion_lab/main.dart';
 
@@ -96,6 +99,73 @@ void main() {
       await tester.tap(find.text('Drop'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Part 4 · pre-canned, hero, animated list', () {
+    testWidgets('OpenContainer card opens its detail page and closes again',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const PrecannedDemo()));
+      await tester.tap(find.byKey(const ValueKey('card-2')));
+      await tester.pumpAndSettle();
+      expect(find.text('Card 2 details'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Card 2 details'), findsNothing);
+    });
+
+    testWidgets('shared axis steps forward and fade-through switches tabs',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const PrecannedDemo()));
+      await tester.tap(find.text('Axis'));
+      await tester.pumpAndSettle();
+      expect(find.text('Step 1 of 3'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pump(const Duration(milliseconds: 100));
+      // Mid-transition both steps are on screen.
+      expect(find.text('Step 1 of 3'), findsOneWidget);
+      expect(find.text('Step 2 of 3'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Step 1 of 3'), findsNothing);
+      expect(find.text('Step 2 of 3'), findsOneWidget);
+    });
+
+    testWidgets('Hero flies to the detail page', (tester) async {
+      await tester.pumpWidget(_wrap(const HeroDemo()));
+      final small = tester.getSize(find.byType(Hero).first);
+
+      await tester.tap(find.text('Colour 1'));
+      await tester.pump(); // push the route
+      await tester.pump(const Duration(milliseconds: 100));
+      // During the flight the hero lives in the overlay, between both sizes.
+      final flying = tester.getSize(find.byType(Hero).last);
+      expect(flying.width, greaterThan(small.width));
+
+      await tester.pumpAndSettle();
+      expect(find.byType(HeroDetail), findsOneWidget);
+    });
+
+    testWidgets('AnimatedList inserts and removes items with an animation',
+        (tester) async {
+      await tester.pumpWidget(_wrap(const AnimatedListDemo()));
+      expect(find.text('Animated list (3)'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Add item'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Item 4'), findsOneWidget); // already growing in
+      await tester.pumpAndSettle();
+      expect(find.text('Animated list (4)'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove item 2'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Item 2'), findsOneWidget); // still shrinking out
+      await tester.pumpAndSettle();
+      expect(find.text('Item 2'), findsNothing);
+      expect(find.text('Animated list (3)'), findsOneWidget);
     });
   });
 }
